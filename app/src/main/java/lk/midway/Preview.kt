@@ -37,7 +37,7 @@ import android.widget.Toast
             if(page!=null) Image(page.image.asImageBitmap(),"Live sample",Modifier.fillMaxSize())
         }
         Column(Modifier.weight(1f)) {
-            Note("SAMPLE — NOT VALID",green)
+            Note("TICKET PREVIEW",green)
             Note(c.dimensions)
             Note(r.name+"  ·  "+money(r.cents))
             (c.error ?: page?.warning)?.let { Note(it,orange) }
@@ -65,7 +65,7 @@ import android.widget.Toast
                     checkNotNull(context.contentResolver.openOutputStream(uri)).use { export(page.image,c,pdf,it) }
                 }
             }
-            Toast.makeText(context,if(result.isSuccess) "Sample saved" else "Could not save file",Toast.LENGTH_SHORT).show()
+            Toast.makeText(context,if(result.isSuccess) "Ticket saved" else "Could not save file",Toast.LENGTH_SHORT).show()
         }
     }
     val png=rememberLauncherForActivityResult(CreateDocument("image/png")) {save(it,false)}
@@ -73,7 +73,7 @@ import android.widget.Toast
     Column(Modifier.fillMaxSize().padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             IconButton(back) { Icon(Icons.Default.ArrowBack,"Back") }
-            Column(Modifier.weight(1f)) { Heading("Sample preview");Note(c.dimensions) }
+            Column(Modifier.weight(1f)) { Heading("Ticket preview");Note(c.dimensions) }
             IconButton({zoom=maxOf(.5f,zoom-.25f)}) {Icon(Icons.Default.ZoomOut,"Zoom out")}
             IconButton({zoom=minOf(4f,zoom+.25f)}) {Icon(Icons.Default.ZoomIn,"Zoom in")}
         }
@@ -82,14 +82,14 @@ import android.widget.Toast
             val width=minOf(maxWidth-28.dp,(maxHeight-28.dp)*c.width/c.length).coerceAtLeast(100.dp)*zoom
             if(page!=null) Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState())
                 .padding(14.dp).sizeIn(minWidth=maxWidth-28.dp,minHeight=maxHeight-28.dp),contentAlignment=Alignment.Center) {
-                Image(page.image.asImageBitmap(),"Sample ${t.name}",Modifier.width(width).aspectRatio(c.width/c.length)
+                Image(page.image.asImageBitmap(),"Ticket ${t.name}",Modifier.width(width).aspectRatio(c.width/c.length)
                     .graphicsLayer { translationY=(progress.value-1f)*size.height }.shadow(9.dp))
             }
         }
         Spacer(Modifier.height(10.dp))
-        Action("Print Sample",page!=null && !progress.isRunning) {feed++}
+        Action("Replay feed",page!=null && !progress.isRunning) {feed++}
         Row {
-            TextButton(regen,Modifier.weight(1.35f),enabled=!busy) {Text("Regenerate Sample")}
+            TextButton(regen,Modifier.weight(1.35f),enabled=!busy) {Text("Regenerate")}
             TextButton({png.launch("${t.number}.png")},Modifier.weight(1f),enabled=page!=null) {Text("Save as PNG")}
             TextButton({pdf.launch("${t.number}.pdf")},Modifier.weight(1f),enabled=page!=null) {Text("Save as PDF")}
         }

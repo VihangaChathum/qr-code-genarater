@@ -18,8 +18,8 @@ fun Context.settings() = store.data.map { it[configKey]?.let { raw -> json.fromJ
 suspend fun Context.persist(c: Config) = store.edit { it[configKey] = json.toJson(c) }
 
 data class Config(
-    val ready:Boolean=false, val event:String="GALLE FACE CHRISTMAS CARNIVAL",
-    val year:String="2026", val dates:String="28th Nov - 3rd Jan", val company:String="DC CARNIVAL RIDES",
+    val ready:Boolean=false, val event:String="MIDWAY CHRISTMAS CARNIVAL",
+    val year:String="2026", val dates:String="28th Nov - 3rd Jan", val company:String="MIDWAY RIDES",
     val footer:String="Keep this ticket - hand it to the ride operator.", val counter:String="4",
     val active:String="", val width:Float=8f, val length:Float=11f, val dpi:Int=203,
     val top:Float=.35f, val bottom:Float=.25f, val left:Float=.45f, val right:Float=.45f,

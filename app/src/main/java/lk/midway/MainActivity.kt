@@ -104,7 +104,7 @@ class MainActivity:ComponentActivity() {
             }
             val printer=test ?: c
             check(printer.usb && u.connected(printer)) {"Select a connected USB printer first"}
-            val layout=cfg.copy(device=printer.device,roll=printer.roll,printable=printer.printable,printerDpi=printer.printerDpi,mode=0)
+            val layout=cfg.copy(device=printer.device,roll=printer.roll,printable=printer.printable,printerDpi=printer.printerDpi,mode=if(test!=null) cfg.mode else 0)
             layout.hardwareError()?.let {error(it)}
             val t=if(original!=null || test!=null) raw else raw.copy(id=db.insert(raw))
             try {

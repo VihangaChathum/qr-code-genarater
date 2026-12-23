@@ -29,7 +29,7 @@ import coil.compose.AsyncImage
             Text(when {
                 ride==null -> "Enable a ride in Game Settings."
                 last?.status in listOf("Pending","Failed") -> "Check the last print before issuing a new ticket."
-                sample -> "Samples are marked invalid and excluded from sales."
+                sample -> "Project QR codes are for preview only. No sale is recorded."
                 else -> c.hardwareError() ?: "USB mode • each tap issues a live ticket."
             })
         }
@@ -79,7 +79,7 @@ import coil.compose.AsyncImage
                         }
                     }
                 }
-                Action(if(c.usb && sample) "PRINT SAMPLE" else "PRINT TICKET",!busy) { print(sample) }
+                Action(if(c.usb && sample) "PREVIEW TICKET" else "PRINT TICKET",!busy) { print(sample) }
                 OutlinedButton({open("Games")},Modifier.fillMaxWidth()) {Text("Change or edit ride")}
             }
         }

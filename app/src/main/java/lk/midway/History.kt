@@ -48,7 +48,7 @@ import androidx.compose.foundation.lazy.items
         if(filtered.isEmpty()) item {Note("No matching tickets")}
         items(filtered,key={it.id}) {t ->
             Panel {
-                Note("${t.number}    #${t.ref}    ${if(t.sample) "SAMPLE" else "LIVE"}",if(t.sample) orange else green)
+                Note("${t.number}    #${t.ref}    ${if(t.sample) "PROJECT" else "LIVE"}",if(t.sample) orange else green)
                 Heading(t.name+"   "+money(t.cents))
                 Note("${t.stamp}  ·  Counter ${t.counter}")
                 Note("${t.status}  ·  ${if(t.voided) "VOID" else "Not voided"}  ·  ${t.copies} duplicates")

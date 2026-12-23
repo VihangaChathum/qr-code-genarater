@@ -94,7 +94,7 @@ val theme=darkColorScheme(primary=green,onPrimary=navy,background=navy,surface=p
 
 @Composable fun Status(c:Config,u:Usb) {
     when {
-        !c.usb -> Note("●  Sample Mode",orange)
+        !c.usb -> Note("●  Project Mode",orange)
         u.connected(c) -> Note("●  Printer Connected",green)
         else -> Note("●  Printer Disconnected",red)
     }

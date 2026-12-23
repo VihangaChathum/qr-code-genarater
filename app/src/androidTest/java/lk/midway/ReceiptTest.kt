@@ -43,7 +43,7 @@ class ReceiptTest {
 
     @Test fun fadeBoundaryAndLiveIsolation() {
         val page=render(c,t)
-        val normal=render(c.copy(mode=0),t)
+        val normal=render(c.copy(mode=1,density=0),t)
         val blank=render(c.copy(mode=2),t)
         val y=page.qrEnd
         assertTrue(page.image.band(0,y).sameAs(normal.image.band(0,y)))
@@ -54,6 +54,18 @@ class ReceiptTest {
         assertTrue(render(c,live).image.sameAs(render(c.copy(mode=0),live).image))
         assertFalse(render(c,live).image.band(y,page.image.height).white())
         assertFalse(render(c,live,true).image.sameAs(render(c,live).image))
+    }
+
+    @Test fun shortProjectLayout() {
+        val project=c.copy(offset=0.4f)
+        val page=render(project,t)
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        context.openFileOutput("project.png",0).use { export(render(c,t).image,c,false,it) }
+        val changed=t.copy(id=429,cents=100,stamp="01/01/2000, 01:01:01")
+        assertTrue(page.image.sameAs(render(project,changed).image))
+        assertTrue(page.image.band(page.qrEnd,page.qrEnd+project.dots(project.offset)).white())
+        assertFalse(page.image.sameAs(render(project,t,true).image))
+        assertFalse(render(c.copy(mode=0),t).image.sameAs(render(c.copy(mode=0),changed).image))
     }
 
     @Test fun outputFormats() {

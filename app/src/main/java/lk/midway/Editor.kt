@@ -170,7 +170,7 @@ import android.widget.Toast
                                     Step("Printable dots",c.printable.toFloat(),192f,1408f,8f) {c=c.copy(printable=it.toInt())}
                                     Step("Head DPI",c.printerDpi.toFloat(),150f,300f,1f) {c=c.copy(printerDpi=it.toInt())}
                                     c.hardwareError()?.let {Note(it,orange)}
-                                    Action("USB test print",!busy && u.connected(c) && c.hardwareError()==null && c.error==null) {test(c)}
+                                    Action("Print project ticket via USB",!busy && u.connected(c) && c.hardwareError()==null && c.error==null) {test(c)}
                                 }
                             }
                         }

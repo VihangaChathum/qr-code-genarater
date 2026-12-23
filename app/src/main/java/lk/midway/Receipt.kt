@@ -21,20 +21,30 @@ fun render(c:Config,t:Ticket,duplicate:Boolean=false):Receipt {
         textAlign=Paint.Align.CENTER
         typeface=Typeface.MONOSPACE
     }
-    val title=c.event.trim().uppercase().split(" ")
-    val cut=if(c.event.length>20 && title.size>1) title.indices.drop(1).minBy {
+    // Only project output uses the short layout. Keep old saved profiles intact.
+    val project=t.sample && c.mode!=0
+    val event=if(project && c.event.trim().equals("GALLE FACE CHRISTMAS CARNIVAL",true))
+        "MIDWAY CHRISTMAS CARNIVAL" else c.event.trim()
+    val company=when {
+        !project || c.company.startsWith("Midway",true) -> c.company
+        c.company.equals("DC CARNIVAL RIDES",true) -> "MIDWAY RIDES"
+        else -> "MIDWAY · ${c.company}"
+    }
+    val title=event.uppercase().split(" ")
+    val cut=if(event.length>20 && title.size>1) title.indices.drop(1).minBy {
         abs(title.take(it).joinToString(" ").length-19)
     } else title.size
     val lines=buildList<Pair<String,Float>> {
-        if(t.sample) add("SAMPLE — NOT VALID" to 12f)
+        if(t.sample && !project) add("PROJECT RECEIPT" to 12f)
         if(duplicate) add("DUPLICATE" to 12f)
         add(title.take(cut).joinToString(" ") to c.header)
         if(cut<title.size) add(title.drop(cut).joinToString(" ") to c.header)
-        for(s in listOf(c.year,c.dates,c.company)) add(s to c.font)
+        for(s in listOf(c.year,c.dates,company)) add(s to c.font)
         add("" to 7f)
         add(t.name.uppercase() to c.game)
         add("CUSTOMER RECEIPT" to c.font)
         add("" to 0f)
+        if(project) return@buildList
         add("No." to c.font)
         add(t.number to c.game)
         add("TICKET CODE" to c.font)
@@ -45,8 +55,9 @@ fun render(c:Config,t:Ticket,duplicate:Boolean=false):Receipt {
         if(c.footer.isNotBlank()) add(c.footer to c.font)
     }
     val unit=c.dpi/72f
+    val reserved=if(project) c.dots(if(c.mode==1) min(c.fade+c.offset,c.length*.32f) else c.length*.25f) else 0
     val requested=lines.sumOf { it.second.toDouble() }.toFloat()*unit*c.spacing + c.dots(c.qr)
-    val fit=min(1f,room/requested)
+    val fit=min(1f,(room-reserved.coerceAtMost(room/3))/requested)
     var y=c.dots(c.top).toFloat()
     var end=0
     var warn=if(fit<.99f) "Layout reduced to ${(fit*100).toInt()}% to fit length" else null
@@ -76,7 +87,7 @@ fun render(c:Config,t:Ticket,duplicate:Boolean=false):Receipt {
             }
             y+=height
         } else {
-            val label=s=="SAMPLE — NOT VALID" || s=="DUPLICATE"
+            val label=s=="PROJECT RECEIPT" || s=="DUPLICATE"
             val shade=if(label) 0 else (100-c.darkness)*2
             ink.color=Color.rgb(shade,shade,shade)
             ink.isFakeBoldText=label || pt>=c.header || pt==c.game
