@@ -36,12 +36,12 @@ import coil.compose.AsyncImage
     },confirmButton={TextButton({ alert=false;open("History") }) { Text("History") }},
         dismissButton={TextButton({alert=false}) { Text("Close") }})
     BoxWithConstraints {
-        val cardHeight=(maxHeight-343.dp).coerceIn(280.dp,maxOf(300.dp,maxWidth*1.28f))
+        val cardHeight=(maxHeight-390.dp).coerceIn(280.dp,maxOf(300.dp,maxWidth*1.28f))
         Stack {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp),
                 verticalAlignment=Alignment.CenterVertically) {
                 Text("COUNTER  ${c.counter}",Modifier.border(1.dp,green.copy(.5f),round).clickable { open("Settings") }
-                    .padding(10.dp,8.dp),fontSize=11.sp,color=green,fontWeight=FontWeight.Bold)
+                    .padding(7.dp,8.dp),fontSize=11.sp,color=green,fontWeight=FontWeight.Bold)
                 Tool(Icons.Default.NotificationsActive,"Alerts",red) { alert=true }
                 Tool(Icons.Default.Print,"Printer",if(!c.usb) orange else if(sample) red else green) { open("Printer") }
                 Tool(Icons.Default.LocalPrintshop,"Print ticket",Color.White) { if(!busy && ride!=null) print(sample) }

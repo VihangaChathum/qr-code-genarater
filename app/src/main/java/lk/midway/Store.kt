@@ -23,7 +23,7 @@ data class Config(
     val footer:String="Keep this ticket - hand it to the ride operator.", val counter:String="4",
     val active:String="", val width:Float=8f, val length:Float=11f, val dpi:Int=203,
     val top:Float=.35f, val bottom:Float=.25f, val left:Float=.45f, val right:Float=.45f,
-    val font:Float=10f, val header:Float=14f, val game:Float=21f, val qr:Float=2.65f,
+    val font:Float=10.5f, val header:Float=14.5f, val game:Float=21f, val qr:Float=3f,
     val spacing:Float=1f, val darkness:Int=100, val feed:Float=.4f,
     val mode:Int=1, val density:Int=100, val fade:Float=2.8f, val offset:Float=0f,
     val streak:Int=65, val noise:Int=55, val random:Int=65, val reverse:Boolean=false,

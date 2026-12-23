@@ -89,9 +89,9 @@ import android.widget.Toast
         Spacer(Modifier.height(10.dp))
         Action("Print Sample",page!=null && !progress.isRunning) {feed++}
         Row {
-            TextButton(regen,enabled=!busy) {Text("Regenerate Sample")}
-            TextButton({png.launch("${t.number}.png")},enabled=page!=null) {Text("Save as PNG")}
-            TextButton({pdf.launch("${t.number}.pdf")},enabled=page!=null) {Text("Save as PDF")}
+            TextButton(regen,Modifier.weight(1.35f),enabled=!busy) {Text("Regenerate Sample")}
+            TextButton({png.launch("${t.number}.png")},Modifier.weight(1f),enabled=page!=null) {Text("Save as PNG")}
+            TextButton({pdf.launch("${t.number}.pdf")},Modifier.weight(1f),enabled=page!=null) {Text("Save as PDF")}
         }
         Row {
             OutlinedButton(edit) { Text("Edit Ticket") }

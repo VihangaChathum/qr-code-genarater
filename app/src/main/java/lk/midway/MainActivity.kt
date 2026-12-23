@@ -34,7 +34,7 @@ class MainActivity:ComponentActivity() {
         usb.start()
         val dao=database(applicationContext).ledger()
         setContent {
-            MaterialTheme(colorScheme=theme) {
+            MaterialTheme(colorScheme=lk.midway.theme) {
                 Surface(Modifier.fillMaxSize(),color=navy,contentColor=Color.White) {
                     Box(Modifier.safeDrawingPadding().imePadding()) { App(dao,usb) {finish()} }
                 }

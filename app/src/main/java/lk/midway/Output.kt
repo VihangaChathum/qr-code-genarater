@@ -10,14 +10,15 @@ fun export(image:Bitmap,c:Config,pdf:Boolean,out:OutputStream) {
         check(image.compress(Bitmap.CompressFormat.PNG,100,out))
         return
     }
-    PdfDocument().use { doc ->
+    val doc=PdfDocument()
+    try {
         val w=(c.width*72/2.54).roundToInt()
         val h=(c.length*72/2.54).roundToInt()
         val page=doc.startPage(PdfDocument.PageInfo.Builder(w,h,1).create())
         page.canvas.drawBitmap(image,null,Rect(0,0,w,h),null)
         doc.finishPage(page)
         doc.writeTo(out)
-    }
+    } finally { doc.close() }
 }
 
 fun Config.hardwareError():String? = when {

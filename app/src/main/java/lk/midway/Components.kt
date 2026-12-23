@@ -48,7 +48,7 @@ val theme=darkColorScheme(primary=green,onPrimary=navy,background=navy,surface=p
     }
 }
 @Composable fun Tool(icon:ImageVector,label:String,color:Color,click:()->Unit) {
-    IconButton(click,Modifier.background(if(color==red) red else panel,RoundedCornerShape(12.dp))) {
+    IconButton(click,Modifier.size(42.dp).background(if(color==red) red else panel,RoundedCornerShape(12.dp))) {
         Icon(icon,label,tint=if(color==red) Color.White else color)
     }
 }

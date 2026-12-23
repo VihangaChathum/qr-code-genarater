@@ -88,6 +88,7 @@ fun render(c:Config,t:Ticket,duplicate:Boolean=false):Receipt {
             y+=height
         }
     }
+    if(t.sample && c.mode==1 && end+c.dots(c.offset)>=h) warn="Start position is beyond the paper"
     if(t.sample) simulate(page,end,c,t.code.hashCode())
     return Receipt(page,end,warn)
 }
