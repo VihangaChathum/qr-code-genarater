@@ -2,6 +2,14 @@
 
 Native Android 8+ (API 26 or later), Kotlin, Compose Material 3, Room, Preferences DataStore and ZXing. No account, server or Internet permission. All dates use Asia/Colombo. Money is stored in cents.
 
+## Version 1.2
+
+All six Android 17 instrumentation tests passed. [View the ORBIT receipt](docs/orbit.png).
+
+To replace MIDWAY on a project ticket, open **Settings → Event Settings → Project brand**, enter a name of up to 24 characters and tap **Save settings**. The preview updates while typing. With the default event and company, setting the brand to ORBIT produces ORBIT CHRISTMAS CARNIVAL and ORBIT RIDES. A custom company is shown after the brand unless it already begins with that name.
+
+This applies to new short project tickets, including PNG, PDF and USB project printing. Historical reprints keep their original settings. Live receipts continue to use the Event name and Company fields directly. Existing profiles without a brand start with MIDWAY.
+
 ## Version 1.1
 
 Installed over v1.0 on Android 17. All five instrumentation tests passed. Physical USB output still needs printer verification.

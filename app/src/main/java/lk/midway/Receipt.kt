@@ -23,13 +23,7 @@ fun render(c:Config,t:Ticket,duplicate:Boolean=false):Receipt {
     }
     // Only project output uses the short layout. Keep old saved profiles intact.
     val project=t.sample && c.mode!=0
-    val event=if(project && c.event.trim().equals("GALLE FACE CHRISTMAS CARNIVAL",true))
-        "MIDWAY CHRISTMAS CARNIVAL" else c.event.trim()
-    val company=when {
-        !project || c.company.startsWith("Midway",true) -> c.company
-        c.company.equals("DC CARNIVAL RIDES",true) -> "MIDWAY RIDES"
-        else -> "MIDWAY · ${c.company}"
-    }
+    val (event,company)=c.receiptNames(project)
     val title=event.uppercase().split(" ")
     val cut=if(event.length>20 && title.size>1) title.indices.drop(1).minBy {
         abs(title.take(it).joinToString(" ").length-19)
@@ -102,4 +96,23 @@ fun render(c:Config,t:Ticket,duplicate:Boolean=false):Receipt {
     if(t.sample && c.mode==1 && end+c.dots(c.offset)>=h) warn="Start position is beyond the paper"
     if(t.sample) simulate(page,end,c,t.code.hashCode())
     return Receipt(page,end,warn)
+}
+
+internal fun Config.receiptNames(project:Boolean):Pair<String,String> {
+    if(!project) return event.trim() to company
+    val brand=projectBrand.trim()
+    val title=when {
+        event.trim().equals("GALLE FACE CHRISTMAS CARNIVAL",true) -> "$brand CHRISTMAS CARNIVAL"
+        event.trim().equals("MIDWAY CHRISTMAS CARNIVAL",true) -> "$brand CHRISTMAS CARNIVAL"
+        else -> event.trim()
+    }
+    val operator=company.trim()
+    val line=when {
+        operator.equals("DC CARNIVAL RIDES",true) -> "$brand RIDES"
+        operator.equals("MIDWAY",true) -> brand
+        operator.startsWith("MIDWAY ",true) -> brand+operator.drop(6)
+        operator.equals(brand,true) || operator.startsWith("$brand ",true) -> operator
+        else -> "$brand · $operator"
+    }
+    return title to line
 }

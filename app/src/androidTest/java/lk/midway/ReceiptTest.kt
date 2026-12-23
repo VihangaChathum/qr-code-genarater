@@ -68,6 +68,25 @@ class ReceiptTest {
         assertFalse(render(c.copy(mode=0),t).image.sameAs(render(c.copy(mode=0),changed).image))
     }
 
+    @Test fun editableBrand() {
+        val old=json.fromJson("""{"company":"MIDWAY RIDES"}""",Config::class.java)
+        assertEquals("MIDWAY",old.projectBrand)
+        val updated=old.copy(projectBrand="ORBIT")
+        assertEquals("ORBIT CHRISTMAS CARNIVAL" to "ORBIT RIDES",updated.receiptNames(true))
+        assertEquals("MIDWAY CHRISTMAS CARNIVAL" to "MIDWAY RIDES",updated.receiptNames(false))
+        assertEquals("Expo" to "ORBIT · Wheels",updated.copy(event="Expo",company="Wheels").receiptNames(true))
+        assertEquals("ORBIT Wheels",updated.copy(company="ORBIT Wheels").receiptNames(true).second)
+        assertNotNull(updated.copy(projectBrand=" ").error)
+        val restored=json.fromJson(json.toJson(updated),Config::class.java)
+        val page=render(restored,t)
+        assertFalse(page.image.sameAs(render(old,t).image))
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        context.openFileOutput("orbit.png",0).use { export(page.image,restored,false,it) }
+        val pdf=ByteArrayOutputStream()
+        export(page.image,restored,true,pdf)
+        assertTrue(pdf.size()>1000)
+    }
+
     @Test fun outputFormats() {
         val page=render(c,t)
         for(pdf in listOf(false,true)) {

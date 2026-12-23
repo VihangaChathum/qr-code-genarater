@@ -18,7 +18,7 @@ fun Context.settings() = store.data.map { it[configKey]?.let { raw -> json.fromJ
 suspend fun Context.persist(c: Config) = store.edit { it[configKey] = json.toJson(c) }
 
 data class Config(
-    val ready:Boolean=false, val event:String="MIDWAY CHRISTMAS CARNIVAL",
+    val projectBrand:String="MIDWAY", val ready:Boolean=false, val event:String="MIDWAY CHRISTMAS CARNIVAL",
     val year:String="2026", val dates:String="28th Nov - 3rd Jan", val company:String="MIDWAY RIDES",
     val footer:String="Keep this ticket - hand it to the ride operator.", val counter:String="4",
     val active:String="", val width:Float=8f, val length:Float=11f, val dpi:Int=203,
@@ -33,6 +33,7 @@ data class Config(
     fun dots(cm:Float) = (cm / 2.54 * dpi).roundToInt()
     val dimensions get() = "$width × $length cm  ·  $dpi dpi"
     val error get() = when {
+        projectBrand.isBlank() -> "Enter a project brand"
         listOf(event,dates,company).any { it.isBlank() } -> "Enter event, dates and company"
         !year.matches(Regex("[0-9]{4}")) -> "Use a four-digit year"
         !counter.matches(Regex("[1-9][0-9]{0,3}")) -> "Counter must be 1–9999"
