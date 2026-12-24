@@ -23,13 +23,13 @@ fun render(c:Config,t:Ticket,duplicate:Boolean=false):Receipt {
     }
     // Only project output uses the short layout. Keep old saved profiles intact.
     val project=t.sample && c.mode!=0
-    val (event,company)=c.receiptNames(project)
+    val (event,company)=c.receiptNames(t.sample)
     val title=event.uppercase().split(" ")
     val cut=if(event.length>20 && title.size>1) title.indices.drop(1).minBy {
         abs(title.take(it).joinToString(" ").length-19)
     } else title.size
     val lines=buildList<Pair<String,Float>> {
-        if(t.sample && !project) add("PROJECT RECEIPT" to 12f)
+        if(t.sample) add("PROJECT DEMO" to 12f)
         if(duplicate) add("DUPLICATE" to 12f)
         add(title.take(cut).joinToString(" ") to c.header)
         if(cut<title.size) add(title.drop(cut).joinToString(" ") to c.header)
@@ -81,7 +81,7 @@ fun render(c:Config,t:Ticket,duplicate:Boolean=false):Receipt {
             }
             y+=height
         } else {
-            val label=s=="PROJECT RECEIPT" || s=="DUPLICATE"
+            val label=s=="PROJECT DEMO" || s=="DUPLICATE"
             val shade=if(label) 0 else (100-c.darkness)*2
             ink.color=Color.rgb(shade,shade,shade)
             ink.isFakeBoldText=label || pt>=c.header || pt==c.game
@@ -98,21 +98,5 @@ fun render(c:Config,t:Ticket,duplicate:Boolean=false):Receipt {
     return Receipt(page,end,warn)
 }
 
-internal fun Config.receiptNames(project:Boolean):Pair<String,String> {
-    if(!project) return event.trim() to company
-    val brand=projectBrand.trim()
-    val title=when {
-        event.trim().equals("GALLE FACE CHRISTMAS CARNIVAL",true) -> "$brand CHRISTMAS CARNIVAL"
-        event.trim().equals("MIDWAY CHRISTMAS CARNIVAL",true) -> "$brand CHRISTMAS CARNIVAL"
-        else -> event.trim()
-    }
-    val operator=company.trim()
-    val line=when {
-        operator.equals("DC CARNIVAL RIDES",true) -> "$brand RIDES"
-        operator.equals("MIDWAY",true) -> brand
-        operator.startsWith("MIDWAY ",true) -> brand+operator.drop(6)
-        operator.equals(brand,true) || operator.startsWith("$brand ",true) -> operator
-        else -> "$brand · $operator"
-    }
-    return title to line
-}
+internal fun Config.receiptNames(project:Boolean):Pair<String,String> =
+    if(project) projectBrand.trim() to projectCompany.trim() else event.trim() to company.trim()

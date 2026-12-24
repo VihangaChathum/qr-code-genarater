@@ -102,12 +102,13 @@ import android.widget.Toast
                         }
                         if(section==title || mandatory) when(title) {
                             "Event Settings" -> {
-                                Field("Project brand",c.projectBrand,24,invalid=c.projectBrand.isBlank()) {c=c.copy(projectBrand=it)}
-                                Note("Project receipt • "+c.receiptNames(true).second)
-                                Field("Event name",c.event,44) {c=c.copy(event=it)}
+                                Field("Brand name",c.projectBrand,44,invalid=c.projectBrand.isBlank()) {c=c.copy(projectBrand=it)}
+                                Field("Company name",c.projectCompany,44,invalid=c.projectCompany.isBlank()) {c=c.copy(projectCompany=it)}
+                                Note("Live ticket details")
+                                Field("Live event name",c.event,44) {c=c.copy(event=it)}
                                 Field("Year",c.year,4,true) {c=c.copy(year=it)}
                                 Field("Date range",c.dates,34) {c=c.copy(dates=it)}
-                                Field("Company",c.company,34) {c=c.copy(company=it)}
+                                Field("Live company",c.company,34) {c=c.copy(company=it)}
                                 Field("Footer",c.footer,64) {c=c.copy(footer=it)}
                             }
                             "Counter Settings" -> Field("Counter number",c.counter,4,true) {c=c.copy(counter=it)}

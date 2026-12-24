@@ -68,25 +68,22 @@ class ReceiptTest {
         assertFalse(render(c.copy(mode=0),t).image.sameAs(render(c.copy(mode=0),changed).image))
     }
 
-    @Test fun editableBrand() {
-        val old=json.fromJson("""{"company":"MIDWAY RIDES"}""",Config::class.java)
-        assertEquals("MIDWAY",old.projectBrand)
-        val updated=old.copy(projectBrand="ORBIT")
-        assertEquals("ORBIT CHRISTMAS CARNIVAL" to "ORBIT RIDES",updated.receiptNames(true))
-        assertEquals("MIDWAY CHRISTMAS CARNIVAL" to "MIDWAY RIDES",updated.receiptNames(false))
-        assertEquals("Expo" to "ORBIT · Wheels",updated.copy(event="Expo",company="Wheels").receiptNames(true))
-        assertEquals("ORBIT Wheels",updated.copy(company="ORBIT Wheels").receiptNames(true).second)
-        assertNotNull(updated.copy(projectBrand=" ").error)
-        val restored=json.fromJson(json.toJson(updated),Config::class.java)
-        val page=render(restored,t)
-        assertFalse(page.image.sameAs(render(old,t).image))
+    @Test fun independentNames() {
+        val old=readSettings("""{"projectBrand":"MIDWAY","company":"MIDWAY RIDES"}""")
+        assertEquals("GALLE FACE CHRISTMAS CARNIVAL" to "DC CARNIVAL RIDES",old.receiptNames(true))
+        assertEquals("ORBIT" to "Wheels",readSettings("""{"projectBrand":"ORBIT","company":"Wheels"}""").receiptNames(true))
+        val renamed=old.copy(projectBrand="ORBIT")
+        assertEquals("ORBIT" to "DC CARNIVAL RIDES",renamed.receiptNames(true))
+        assertEquals("GALLE FACE CHRISTMAS CARNIVAL" to "Wheels",old.copy(projectCompany="Wheels").receiptNames(true))
+        assertEquals(old.receiptNames(false),renamed.copy(projectCompany="Wheels").receiptNames(false))
+        assertNotNull(old.copy(projectCompany=" ").error)
+        assertEquals(renamed,readSettings(json.toJson(renamed)))
         val context=InstrumentationRegistry.getInstrumentation().targetContext
-        context.openFileOutput("orbit.png",0).use { export(page.image,restored,false,it) }
-        val pdf=ByteArrayOutputStream()
-        export(page.image,restored,true,pdf)
-        assertTrue(pdf.size()>1000)
+        val page=render(old,t)
+        context.openFileOutput("names.png",0).use { export(page.image,old,false,it) }
+        assertFalse(page.image.sameAs(render(renamed,t).image))
+        assertFalse(page.image.sameAs(render(old.copy(projectCompany="Other"),t).image))
     }
-
     @Test fun outputFormats() {
         val page=render(c,t)
         for(pdf in listOf(false,true)) {

@@ -2,7 +2,15 @@
 
 Native Android 8+ (API 26 or later), Kotlin, Compose Material 3, Room, Preferences DataStore and ZXing. No account, server or Internet permission. All dates use Asia/Colombo. Money is stored in cents.
 
-## Version 1.2
+## Version 1.3
+
+[View the project ticket](docs/names.png). All six Android 17 instrumentation tests passed.
+
+Open **Settings → Event Settings**, change **Brand name** and **Company name** separately, then tap **Save settings**. The project receipt uses the brand for the heading and prints the company on its own line. Both fields accept up to 44 characters. There is no automatic prefix or suffix.
+
+The project defaults are GALLE FACE CHRISTMAS CARNIVAL and DC CARNIVAL RIDES. Upgrades keep custom settings. If you previously entered a custom brand or company, edit it once to use the defaults. The project preview, PNG, PDF and USB project output use the same PROJECT DEMO identification. Live event and company fields remain separate.
+
+## Version 1.2 (previous behavior)
 
 All six Android 17 instrumentation tests passed. [View the ORBIT receipt](docs/orbit.png).
 

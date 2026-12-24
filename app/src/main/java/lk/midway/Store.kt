@@ -14,11 +14,12 @@ import kotlin.math.roundToInt
 val json = Gson()
 val Context.store by preferencesDataStore("counter")
 val configKey = stringPreferencesKey("profile")
-fun Context.settings() = store.data.map { it[configKey]?.let { raw -> json.fromJson(raw, Config::class.java) } ?: Config() }
+fun Context.settings() = store.data.map { it[configKey]?.let { raw -> readSettings(raw) } ?: Config() }
 suspend fun Context.persist(c: Config) = store.edit { it[configKey] = json.toJson(c) }
 
 data class Config(
-    val projectBrand:String="MIDWAY", val ready:Boolean=false, val event:String="MIDWAY CHRISTMAS CARNIVAL",
+    val projectBrand:String="GALLE FACE CHRISTMAS CARNIVAL",
+    val projectCompany:String="DC CARNIVAL RIDES", val ready:Boolean=false, val event:String="MIDWAY CHRISTMAS CARNIVAL",
     val year:String="2026", val dates:String="28th Nov - 3rd Jan", val company:String="MIDWAY RIDES",
     val footer:String="Keep this ticket - hand it to the ride operator.", val counter:String="4",
     val active:String="", val width:Float=8f, val length:Float=11f, val dpi:Int=203,
@@ -33,7 +34,8 @@ data class Config(
     fun dots(cm:Float) = (cm / 2.54 * dpi).roundToInt()
     val dimensions get() = "$width × $length cm  ·  $dpi dpi"
     val error get() = when {
-        projectBrand.isBlank() -> "Enter a project brand"
+        projectBrand.isBlank() -> "Enter a brand name"
+        projectCompany.isBlank() -> "Enter a company name"
         listOf(event,dates,company).any { it.isBlank() } -> "Enter event, dates and company"
         !year.matches(Regex("[0-9]{4}")) -> "Use a four-digit year"
         !counter.matches(Regex("[1-9][0-9]{0,3}")) -> "Counter must be 1–9999"
@@ -74,3 +76,19 @@ interface Ledger {
 }
 @Database(entities=[Ride::class,Ticket::class],version=1,exportSchema=false)
 abstract class LocalDb:RoomDatabase() { abstract fun ledger():Ledger }
+
+// Upgrade only the current settings. Saved tickets keep their original profile.
+internal fun readSettings(raw:String):Config {
+    val obj=com.google.gson.JsonParser.parseString(raw).asJsonObject
+    val saved=json.fromJson(obj,Config::class.java)
+    if(obj.has("projectCompany")) return saved
+    val defaults=Config()
+    return saved.copy(
+        projectBrand=when {
+            !saved.projectBrand.equals("MIDWAY",true) && obj.has("projectBrand") -> saved.projectBrand
+            !saved.event.equals(defaults.event,true) -> saved.event
+            else -> defaults.projectBrand
+        },
+        projectCompany=if(saved.company.equals(defaults.company,true)) defaults.projectCompany else saved.company
+    )
+}
