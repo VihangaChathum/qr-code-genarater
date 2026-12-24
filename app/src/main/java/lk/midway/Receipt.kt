@@ -29,14 +29,13 @@ fun render(c:Config,t:Ticket,duplicate:Boolean=false):Receipt {
         abs(title.take(it).joinToString(" ").length-19)
     } else title.size
     val lines=buildList<Pair<String,Float>> {
-        if(t.sample) add("PROJECT DEMO" to 12f)
         if(duplicate) add("DUPLICATE" to 12f)
         add(title.take(cut).joinToString(" ") to c.header)
         if(cut<title.size) add(title.drop(cut).joinToString(" ") to c.header)
         for(s in listOf(c.year,c.dates,company)) add(s to c.font)
         add("" to 7f)
         add(t.name.uppercase() to c.game)
-        add("CUSTOMER RECEIPT" to c.font)
+        add((if(t.sample) "CUSTOMER RECEIPT · DEMO" else "CUSTOMER RECEIPT") to c.font)
         add("" to 0f)
         if(project) return@buildList
         add("No." to c.font)
@@ -81,7 +80,7 @@ fun render(c:Config,t:Ticket,duplicate:Boolean=false):Receipt {
             }
             y+=height
         } else {
-            val label=s=="PROJECT DEMO" || s=="DUPLICATE"
+            val label=s=="CUSTOMER RECEIPT · DEMO" || s=="DUPLICATE"
             val shade=if(label) 0 else (100-c.darkness)*2
             ink.color=Color.rgb(shade,shade,shade)
             ink.isFakeBoldText=label || pt>=c.header || pt==c.game

@@ -2,7 +2,17 @@
 
 Native Android 8+ (API 26 or later), Kotlin, Compose Material 3, Room, Preferences DataStore and ZXing. No account, server or Internet permission. All dates use Asia/Colombo. Money is stored in cents.
 
-## Version 1.3
+## Version 1.5
+
+Project receipts default to **OGF FACE CHRISTMAS CARNIVAL** and **VC CARNIVAL RIDES**. To change either one, go to **Settings → Event Settings**, edit **Brand name** or **Company name** and tap **Save settings**. Changes appear immediately in the preview. On upgrade, each previous default changes independently. Other custom values are kept.
+
+## Version 1.4 (previous behavior)
+
+Open **Settings → Event Settings**, edit **Brand name** and **Company name**, then tap **Save settings**. The two values are independent. The initial names are ORBIT CARNIVAL and STARLIGHT RIDES. When upgrading, each unchanged v1.3 default is replaced with its new value. Customized names are retained.
+
+The project brand now heads the receipt. The evaluation marker is part of the CUSTOMER RECEIPT line. Project QR codes remain separate from live admission tickets.
+
+## Version 1.3 (previous behavior)
 
 [View the project ticket](docs/names.png). All six Android 17 instrumentation tests passed.
 

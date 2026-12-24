@@ -68,13 +68,30 @@ class ReceiptTest {
         assertFalse(render(c.copy(mode=0),t).image.sameAs(render(c.copy(mode=0),changed).image))
     }
 
+    @Test fun migrateOldDefaultsOnce() {
+        val previous="""{"projectBrand":"GALLE FACE CHRISTMAS CARNIVAL","projectCompany":"DC CARNIVAL RIDES"}"""
+        assertEquals(Config().receiptNames(true),readSettings(previous).receiptNames(true))
+        assertEquals("Custom" to "VC CARNIVAL RIDES",readSettings(previous.replace("GALLE FACE CHRISTMAS CARNIVAL","Custom")).receiptNames(true))
+        val edited=Config(projectBrand="North",projectCompany="South")
+        assertEquals(edited,readSettings(json.toJson(edited)))
+    }
+
+    @Test fun upgradeFromVersion14() {
+        val previous="""{"namesVersion":2,"projectBrand":"ORBIT CARNIVAL","projectCompany":"STARLIGHT RIDES"}"""
+        assertEquals(Config(),readSettings(previous))
+        assertEquals("North" to "VC CARNIVAL RIDES",readSettings(previous.replace("ORBIT CARNIVAL","North")).receiptNames(true))
+        assertEquals("OGF FACE CHRISTMAS CARNIVAL" to "South",readSettings(previous.replace("STARLIGHT RIDES","South")).receiptNames(true))
+        val custom=Config(projectBrand="ORBIT CARNIVAL",projectCompany="STARLIGHT RIDES")
+        assertEquals(custom,readSettings(json.toJson(custom)))
+    }
+
     @Test fun independentNames() {
         val old=readSettings("""{"projectBrand":"MIDWAY","company":"MIDWAY RIDES"}""")
-        assertEquals("GALLE FACE CHRISTMAS CARNIVAL" to "DC CARNIVAL RIDES",old.receiptNames(true))
+        assertEquals("OGF FACE CHRISTMAS CARNIVAL" to "VC CARNIVAL RIDES",old.receiptNames(true))
         assertEquals("ORBIT" to "Wheels",readSettings("""{"projectBrand":"ORBIT","company":"Wheels"}""").receiptNames(true))
         val renamed=old.copy(projectBrand="ORBIT")
-        assertEquals("ORBIT" to "DC CARNIVAL RIDES",renamed.receiptNames(true))
-        assertEquals("GALLE FACE CHRISTMAS CARNIVAL" to "Wheels",old.copy(projectCompany="Wheels").receiptNames(true))
+        assertEquals("ORBIT" to "VC CARNIVAL RIDES",renamed.receiptNames(true))
+        assertEquals("OGF FACE CHRISTMAS CARNIVAL" to "Wheels",old.copy(projectCompany="Wheels").receiptNames(true))
         assertEquals(old.receiptNames(false),renamed.copy(projectCompany="Wheels").receiptNames(false))
         assertNotNull(old.copy(projectCompany=" ").error)
         assertEquals(renamed,readSettings(json.toJson(renamed)))

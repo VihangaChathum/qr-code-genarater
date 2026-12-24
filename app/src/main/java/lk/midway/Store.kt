@@ -18,8 +18,8 @@ fun Context.settings() = store.data.map { it[configKey]?.let { raw -> readSettin
 suspend fun Context.persist(c: Config) = store.edit { it[configKey] = json.toJson(c) }
 
 data class Config(
-    val projectBrand:String="GALLE FACE CHRISTMAS CARNIVAL",
-    val projectCompany:String="DC CARNIVAL RIDES", val ready:Boolean=false, val event:String="MIDWAY CHRISTMAS CARNIVAL",
+    val namesVersion:Int=3, val projectBrand:String="OGF FACE CHRISTMAS CARNIVAL",
+    val projectCompany:String="VC CARNIVAL RIDES", val ready:Boolean=false, val event:String="MIDWAY CHRISTMAS CARNIVAL",
     val year:String="2026", val dates:String="28th Nov - 3rd Jan", val company:String="MIDWAY RIDES",
     val footer:String="Keep this ticket - hand it to the ride operator.", val counter:String="4",
     val active:String="", val width:Float=8f, val length:Float=11f, val dpi:Int=203,
@@ -81,14 +81,30 @@ abstract class LocalDb:RoomDatabase() { abstract fun ledger():Ledger }
 internal fun readSettings(raw:String):Config {
     val obj=com.google.gson.JsonParser.parseString(raw).asJsonObject
     val saved=json.fromJson(obj,Config::class.java)
-    if(obj.has("projectCompany")) return saved
+    if(obj.has("namesVersion")) {
+        if(saved.namesVersion>=3) return saved
+        val current=Config()
+        return saved.copy(
+            namesVersion=current.namesVersion,
+            projectBrand=if(saved.projectBrand=="ORBIT CARNIVAL") current.projectBrand else saved.projectBrand,
+            projectCompany=if(saved.projectCompany=="STARLIGHT RIDES") current.projectCompany else saved.projectCompany
+        )
+    }
     val defaults=Config()
+    val brand=when {
+        obj.has("projectCompany") -> saved.projectBrand
+        obj.has("projectBrand") && !saved.projectBrand.equals("MIDWAY",true) -> saved.projectBrand
+        !saved.event.equals(defaults.event,true) -> saved.event
+        else -> defaults.projectBrand
+    }
+    val operator=when {
+        obj.has("projectCompany") -> saved.projectCompany
+        saved.company.equals(defaults.company,true) -> defaults.projectCompany
+        else -> saved.company
+    }
+    // Migrate each previous default independently. Future edits always win.
     return saved.copy(
-        projectBrand=when {
-            !saved.projectBrand.equals("MIDWAY",true) && obj.has("projectBrand") -> saved.projectBrand
-            !saved.event.equals(defaults.event,true) -> saved.event
-            else -> defaults.projectBrand
-        },
-        projectCompany=if(saved.company.equals(defaults.company,true)) defaults.projectCompany else saved.company
+        projectBrand=if(brand=="GALLE FACE CHRISTMAS CARNIVAL") defaults.projectBrand else brand,
+        projectCompany=if(operator=="DC CARNIVAL RIDES") defaults.projectCompany else operator
     )
 }
